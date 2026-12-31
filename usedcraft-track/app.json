@@ -5,7 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "usedcraft-track",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.usedcraft.track",
+      "buildNumber": "1",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.usedcraft.track",
+      "versionCode": 1,
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE"]
+    },
     "plugins": ["expo-router"]
   }
 }
