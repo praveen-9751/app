@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { colors, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
+import { StatusBadge } from '@/components/StatusBadge';
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -16,26 +17,59 @@ export default function DashboardScreen() {
       <Text style={styles.kicker}>USEDCRAFT TRACK</Text>
       <Text style={styles.title}>Command Center</Text>
 
+      {/* Summary Metrics */}
       <View style={styles.metricsRow}>
         <Card style={styles.metricCard}>
-          <Text style={styles.metricValue}>24</Text>
-          <Text style={styles.metricLabel}>In Stock</Text>
-        </Card>
-        <Card style={styles.metricCard}>
-          <Text style={[styles.metricValue, { color: colors.accent }]}>08</Text>
-          <Text style={styles.metricLabel}>Listed</Text>
-        </Card>
-        <Card style={styles.metricCard}>
           <Text style={[styles.metricValue, { color: colors.info }]}>03</Text>
-          <Text style={styles.metricLabel}>In Transit</Text>
+          <Text style={styles.metricLabel}>Active Transfers</Text>
+        </Card>
+        <Card style={styles.metricCard}>
+          <Text style={[styles.metricValue, { color: colors.accent }]}>05</Text>
+          <Text style={styles.metricLabel}>Pending Docs</Text>
+        </Card>
+        <Card style={styles.metricCard}>
+          <Text style={[styles.metricValue, { color: colors.success }]}>42</Text>
+          <Text style={styles.metricLabel}>Completed</Text>
         </Card>
       </View>
 
-      <Card style={styles.heroCard}>
-        <Text style={styles.cardTitle}>Quick Actions</Text>
-        <Text style={styles.cardSubtitle}>
-          Scan a craft QR tag or inspect your active inventory.
+      {/* Active Transfer */}
+      <Card
+        style={styles.sectionCard}
+        onPress={() => router.push('/crafts/103')}
+      >
+        <View style={styles.row}>
+          <Text style={styles.sectionTitle}>Active Transfer</Text>
+          <StatusBadge status="in_transit" />
+        </View>
+        <Text style={styles.itemTitle}>Carrier #TR-409 • Austin → Dallas</Text>
+        <Text style={styles.mutedText}>
+          ETA: Today, 4:30 PM • Checkpoint: Waco Hub
         </Text>
+      </Card>
+
+      {/* Pending Documents */}
+      <Card style={styles.sectionCard}>
+        <Text style={styles.sectionTitle}>Pending Documents</Text>
+        <Text style={styles.listItem}>• Bill of Lading — Craft #102</Text>
+        <Text style={styles.listItem}>• Condition Inspection — Craft #103</Text>
+        <Text style={styles.listItem}>• Insurance Release — Transfer #TR-409</Text>
+      </Card>
+
+      {/* Alerts */}
+      <Card style={[styles.sectionCard, styles.alertCard]}>
+        <Text style={styles.alertTitle}>Alerts (2)</Text>
+        <Text style={styles.listItem}>
+          • Craft #103 awaiting recipient OTP sign-off at Dallas Hub
+        </Text>
+        <Text style={styles.listItem}>
+          • 1 craft listing expires in 24 hours
+        </Text>
+      </Card>
+
+      {/* Quick Actions */}
+      <Card style={styles.sectionCard}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
         <View style={styles.actions}>
           <Button
             title="Open Inventory"
@@ -45,6 +79,11 @@ export default function DashboardScreen() {
             title="Scan Craft Tag"
             variant="secondary"
             onPress={() => router.push('/(tabs)/scan')}
+          />
+          <Button
+            title="Profile Setup"
+            variant="ghost"
+            onPress={() => router.push('/(auth)/profile-setup')}
           />
         </View>
       </Card>
@@ -71,7 +110,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 28,
     fontWeight: '700',
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   metricsRow: {
     flexDirection: 'row',
@@ -80,34 +119,55 @@ const styles = StyleSheet.create({
   metricCard: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: spacing.lg,
+    paddingVertical: spacing.md,
   },
   metricValue: {
-    color: colors.textPrimary,
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '800',
   },
   metricLabel: {
     color: colors.textSecondary,
-    fontSize: 12,
+    fontSize: 11,
     marginTop: spacing.xs,
+    textAlign: 'center',
   },
-  heroCard: {
-    marginTop: spacing.sm,
-    gap: spacing.sm,
+  sectionCard: {
+    gap: spacing.xs + 2,
   },
-  cardTitle: {
+  alertCard: {
+    borderColor: colors.accent,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  sectionTitle: {
     color: colors.textPrimary,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
   },
-  cardSubtitle: {
+  alertTitle: {
+    color: colors.accent,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  itemTitle: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  mutedText: {
+    color: colors.textSecondary,
+    fontSize: 13,
+  },
+  listItem: {
     color: colors.textSecondary,
     fontSize: 14,
     lineHeight: 20,
   },
   actions: {
     gap: spacing.sm,
-    marginTop: spacing.sm,
+    marginTop: spacing.xs,
   },
 });
