@@ -138,6 +138,15 @@ export default function TransfersScreen() {
       <Text style={styles.title}>Transfer Cases</Text>
 
       <Card style={styles.card}>
+        <Text style={styles.appId}>RTO COMPLIANCE NOTICE</Text>
+        <Text style={styles.caseMeta}>
+          Always verify current state/RTO requirements and official form
+          formats. UsedCraft Track manages paperwork and tracking, but final
+          ownership transfer approval is made solely by the competent RTO.
+        </Text>
+      </Card>
+
+      <Card style={styles.card}>
         <Input
           label="Vehicle RC Number"
           value={vehicleRc}

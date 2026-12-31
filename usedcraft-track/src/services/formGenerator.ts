@@ -20,6 +20,8 @@ export function generateForm29(c: TransferCase): string {
     `  Transfer Type: ${c.transferType.replace('_', ' ').toUpperCase()}`,
     '',
     'Seller Signature: ______________________',
+    'Note: Verify current state/RTO requirements. Final',
+    'ownership transfer approval is made by the competent RTO.',
     '========================================',
   ].join('\n');
 }
