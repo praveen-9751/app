@@ -21,26 +21,7 @@ export default function RtoVisitsScreen() {
   const [selectedDate, setSelectedDate] = useState(DATES[0]);
   const [selectedSlot, setSelectedSlot] = useState(TIME_SLOTS[0]);
   const [reminderEnabled, setReminderEnabled] = useState(true);
-  const [visits, setVisits] = useState<RtoAppointment[]>([
-    {
-      id: 'visit-1',
-      applicationId: 'UC-2026-849201',
-      rtoOffice: 'KA-01 Koramangala RTO',
-      date: 'Jan 02',
-      timeSlot: '09:30 AM',
-      reminderEnabled: true,
-      status: 'scheduled',
-    },
-    {
-      id: 'visit-2',
-      applicationId: 'UC-2026-773190',
-      rtoOffice: 'MH-12 Pune RTO',
-      date: 'Jan 03',
-      timeSlot: '11:00 AM',
-      reminderEnabled: true,
-      status: 'rescheduled',
-    },
-  ]);
+  const [visits, setVisits] = useState<RtoAppointment[]>([]);
 
   const handleSchedule = () => {
     if (!applicationId.trim() || !rtoOffice.trim()) return;

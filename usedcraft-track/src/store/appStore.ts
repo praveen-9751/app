@@ -42,49 +42,13 @@ interface AppStoreState {
   toggleMaintenanceMode: () => void;
 }
 
-const STORAGE_KEY = 'usedcraft_app_store_v1';
+const STORAGE_KEY = 'usedcraft_app_store_v2';
 
-const DEFAULT_CASES: TransferCase[] = [
-  {
-    id: 'tc-1',
-    applicationId: 'UC-2026-849201',
-    vehicleRc: 'KA-01-AB-1234',
-    buyerName: 'Jordan Vance',
-    sellerName: 'Alex Mercer',
-    rtoOffice: 'KA-01 Koramangala RTO',
-    transferType: 'ownership_transfer',
-    status: 'rto_processing',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'tc-2',
-    applicationId: 'UC-2026-773190',
-    vehicleRc: 'MH-12-CD-9087',
-    buyerName: 'Priya Nair',
-    sellerName: 'Ravi Kumar',
-    rtoOffice: 'MH-12 Pune RTO',
-    transferType: 'interstate_noc',
-    status: 'verified',
-    createdAt: new Date().toISOString(),
-  },
-];
+const DEFAULT_CASES: TransferCase[] = [];
 
-const DEFAULT_ALERTS: AlertRecord[] = [
-  {
-    id: 'alt-1',
-    category: 'appointments',
-    title: 'RTO Visit Reminder',
-    message: 'Your KA-01 RTO visit is scheduled for Jan 02 at 09:30 AM.',
-    channels: ['in_app', 'push', 'sms', 'email'],
-    sentAt: '09:30 AM',
-  },
-];
+const DEFAULT_ALERTS: AlertRecord[] = [];
 
-const DEFAULT_USERS: ManagedUser[] = [
-  { id: 'u1', name: 'Jordan Vance', email: 'customer@usedcraft.com', role: 'CUSTOMER', active: true },
-  { id: 'u2', name: 'Ravi Kumar', email: 'agent@usedcraft.com', role: 'AGENT', active: true },
-  { id: 'u3', name: 'Priya Nair', email: 'priya@usedcraft.com', role: 'AGENT', active: true },
-];
+const DEFAULT_USERS: ManagedUser[] = [];
 
 function loadPersisted() {
   try {

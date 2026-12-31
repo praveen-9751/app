@@ -30,36 +30,7 @@ export default function PartiesScreen() {
   const [postalCode, setPostalCode] = useState('');
   const [idType, setIdType] = useState<IdentityDocType>('drivers_license');
   const [idNumber, setIdNumber] = useState('');
-  const [profiles, setProfiles] = useState<PartyProfile[]>([
-    {
-      id: 'p-1',
-      partyType: 'buyer',
-      fullName: 'Jordan Vance',
-      phone: '+91 98765 43210',
-      email: 'jordan@usedcraft.com',
-      addressLine1: '12 MG Road',
-      city: 'Bengaluru',
-      state: 'KA',
-      postalCode: '560001',
-      idType: 'drivers_license',
-      idNumber: 'KA01-2022009182',
-      verified: true,
-    },
-    {
-      id: 'p-2',
-      partyType: 'seller',
-      fullName: 'Alex Mercer',
-      phone: '+91 98220 11223',
-      email: 'alex@usedcraft.com',
-      addressLine1: '44 FC Road',
-      city: 'Pune',
-      state: 'MH',
-      postalCode: '411004',
-      idType: 'national_id',
-      idNumber: 'ID-8849-2201',
-      verified: true,
-    },
-  ]);
+  const [profiles, setProfiles] = useState<PartyProfile[]>([]);
 
   const handleSave = () => {
     if (!fullName.trim() || !phone.trim() || !idNumber.trim()) return;

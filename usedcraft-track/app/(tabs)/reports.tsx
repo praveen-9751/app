@@ -6,11 +6,7 @@ import { Button } from '@/components/Button';
 import { RoleGuard } from '@/components/RoleGuard';
 import { useAppStore } from '@/store/appStore';
 
-const AGENT_STATS = [
-  { name: 'Ravi Kumar', completed: 34, avgDays: '6.2 days' },
-  { name: 'Priya Nair', completed: 29, avgDays: '5.8 days' },
-  { name: 'Arjun Mehta', completed: 22, avgDays: '7.1 days' },
-];
+const AGENT_STATS: Array<{ name: string; completed: number; avgDays: string }> = [];
 
 export default function ReportsScreen() {
   const { transferCases, managedUsers } = useAppStore();
@@ -53,7 +49,7 @@ export default function ReportsScreen() {
           </Card>
           <Card style={styles.statCard}>
             <Text style={[styles.statValue, { color: colors.accent }]}>
-              ₹2.45L
+              ₹0
             </Text>
             <Text style={styles.statLabel}>Total Revenue</Text>
           </Card>
@@ -67,14 +63,18 @@ export default function ReportsScreen() {
 
         <Card style={styles.card}>
           <Text style={styles.sectionTitle}>Agent Performance</Text>
-          {AGENT_STATS.map((a) => (
-            <View key={a.name} style={styles.agentRow}>
-              <Text style={styles.agentName}>{a.name}</Text>
-              <Text style={styles.agentMeta}>
-                {a.completed} cases • Avg {a.avgDays}
-              </Text>
-            </View>
-          ))}
+          {AGENT_STATS.length === 0 ? (
+            <Text style={styles.agentMeta}>No completed agent stats yet.</Text>
+          ) : (
+            AGENT_STATS.map((a) => (
+              <View key={a.name} style={styles.agentRow}>
+                <Text style={styles.agentName}>{a.name}</Text>
+                <Text style={styles.agentMeta}>
+                  {a.completed} cases • Avg {a.avgDays}
+                </Text>
+              </View>
+            ))
+          )}
         </Card>
 
         <Card style={styles.card}>

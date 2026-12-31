@@ -22,26 +22,7 @@ const CATEGORIES: Array<{ key: DocumentCategory; label: string }> = [
   { key: 'transfer_doc', label: 'Transfer' },
 ];
 
-const INITIAL_DOCS: VaultDocument[] = [
-  {
-    id: 'doc-1',
-    category: 'rc',
-    title: 'Vehicle RC — KA-01-AB-1234',
-    fileName: 'rc_ka01ab1234.pdf',
-    sizeLabel: '1.2 MB',
-    encrypted: true,
-    uploadedAt: 'Today',
-  },
-  {
-    id: 'doc-2',
-    category: 'insurance',
-    title: 'Comprehensive Insurance Policy',
-    fileName: 'insurance_policy_2026.pdf',
-    sizeLabel: '840 KB',
-    encrypted: true,
-    uploadedAt: 'Today',
-  },
-];
+const INITIAL_DOCS: VaultDocument[] = [];
 
 export default function DocumentsScreen() {
   const [filter, setFilter] = useState<'all' | DocumentCategory>('all');

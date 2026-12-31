@@ -62,24 +62,7 @@ export default function AlertsScreen() {
     'sms',
     'email',
   ]);
-  const [alerts, setAlerts] = useState<AlertRecord[]>([
-    {
-      id: 'alt-1',
-      category: 'appointments',
-      title: 'RTO Visit Reminder',
-      message: 'Your KA-01 RTO visit is scheduled for Jan 02 at 09:30 AM.',
-      channels: ['in_app', 'push', 'sms', 'email'],
-      sentAt: '09:30 AM',
-    },
-    {
-      id: 'alt-2',
-      category: 'payments',
-      title: 'Razorpay Receipt Issued',
-      message: 'Payment of ₹1,499 confirmed for Ownership Transfer (UC-2026-849201).',
-      channels: ['in_app', 'email'],
-      sentAt: '09:45 AM',
-    },
-  ]);
+  const [alerts, setAlerts] = useState<AlertRecord[]>([]);
 
   const toggleChannel = (ch: AlertChannel) => {
     setActiveChannels((prev) =>
