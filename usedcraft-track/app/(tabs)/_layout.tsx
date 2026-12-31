@@ -28,6 +28,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="inventory" options={{ title: 'Inventory' }} />
       <Tabs.Screen name="register-vehicle" options={{ title: 'Register' }} />
       <Tabs.Screen name="transfers" options={{ title: 'Transfers' }} />
+      <Tabs.Screen name="documents" options={{ title: 'Docs' }} />
       <Tabs.Screen name="parties" options={{ title: 'Parties' }} />
       <Tabs.Screen name="scan" options={{ title: 'Scan Tag' }} />
     </Tabs>

@@ -124,3 +124,15 @@ CREATE TABLE transfer_cases (
   status          TEXT NOT NULL DEFAULT 'submitted' CHECK (status IN ('draft', 'submitted', 'rto_processing', 'approved', 'completed')),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Secure Document Vault (RC, Insurance, ID, Address Proof, Transfer Docs)
+CREATE TABLE documents (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  transfer_case_id  UUID REFERENCES transfer_cases(id) ON DELETE SET NULL,
+  doc_category      TEXT NOT NULL CHECK (doc_category IN ('rc', 'insurance', 'id_proof', 'address_proof', 'transfer_doc')),
+  title             TEXT NOT NULL,
+  file_url          TEXT NOT NULL,
+  mime_type         TEXT NOT NULL DEFAULT 'application/pdf',
+  encrypted         BOOLEAN NOT NULL DEFAULT TRUE,
+  uploaded_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
