@@ -50,6 +50,15 @@ export default function LoginScreen() {
     router.push({ pathname: '/(auth)/otp', params: { role } });
   };
 
+  const handleQuickDemo = async () => {
+    await loginWithEmail(
+      DEMO_CREDENTIALS[role].email,
+      DEMO_CREDENTIALS[role].password,
+      role
+    );
+    router.replace('/(tabs)');
+  };
+
   return (
     <ScrollView
       style={styles.screen}
@@ -132,9 +141,10 @@ export default function LoginScreen() {
       </Card>
 
       <Button
-        title="Quick Demo Access"
+        title={`Continue as Demo ${role.toUpperCase()}`}
         variant="secondary"
-        onPress={() => router.replace('/(tabs)')}
+        onPress={handleQuickDemo}
+        loading={isLoading}
       />
 
       <Button
@@ -142,39 +152,6 @@ export default function LoginScreen() {
         variant="ghost"
         onPress={() => router.push('/(auth)/admin-recovery')}
       />
-
-      <Card style={styles.card}>
-        <Text style={styles.quickTitle}>All Modules & Quick Actions</Text>
-        <Button
-          title="Register Vehicle (2W / Car / Commercial)"
-          onPress={() => router.push('/(tabs)/register-vehicle')}
-        />
-        <Button
-          title="Buyer & Seller Profiles"
-          variant="secondary"
-          onPress={() => router.push('/(tabs)/parties')}
-        />
-        <Button
-          title="RTO Visit Scheduling"
-          variant="secondary"
-          onPress={() => router.push('/(tabs)/rto-visits')}
-        />
-        <Button
-          title="Alerts & Notifications"
-          variant="secondary"
-          onPress={() => router.push('/(tabs)/alerts')}
-        />
-        <Button
-          title="Agent Workspace"
-          variant="secondary"
-          onPress={() => router.push('/(tabs)/agent-workspace')}
-        />
-        <Button
-          title="Admin Panel & Reports"
-          variant="secondary"
-          onPress={() => router.push('/(tabs)/admin-panel')}
-        />
-      </Card>
     </ScrollView>
   );
 }

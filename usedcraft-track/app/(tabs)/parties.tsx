@@ -10,6 +10,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
+import { RoleGuard } from '@/components/RoleGuard';
 import { IdentityDocType, PartyProfile, PartyType } from '@/types/party';
 
 const ID_TYPES: Array<{ key: IdentityDocType; label: string }> = [
@@ -88,6 +89,7 @@ export default function PartiesScreen() {
   };
 
   return (
+    <RoleGuard allowedRoles={['agent', 'admin']}>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -214,6 +216,7 @@ export default function PartiesScreen() {
         </Card>
       ))}
     </ScrollView>
+    </RoleGuard>
   );
 }
 

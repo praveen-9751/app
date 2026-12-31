@@ -54,7 +54,7 @@ export default function TabsLayout() {
         name="payments"
         options={{
           title: 'Payments',
-          href: role === 'customer' || role === 'admin' ? undefined : null,
+          href: role === 'customer' ? undefined : null,
           tabBarIcon: () => <Text style={{ fontSize: 16 }}>💳</Text>,
         }}
       />

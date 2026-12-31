@@ -104,6 +104,57 @@ export default function DashboardScreen() {
           </Text>
         ))}
       </Card>
+
+      {/* Role-Specific Modules */}
+      <Card style={styles.sectionCard}>
+        <Text style={styles.sectionTitle}>
+          {activeRole.toUpperCase()} Modules
+        </Text>
+        <View style={styles.actions}>
+          <Button
+            title="Register Vehicle (2W / Car / Commercial)"
+            onPress={() => router.push('/(tabs)/register-vehicle')}
+          />
+          <Button
+            title="RTO Visit Scheduling"
+            variant="secondary"
+            onPress={() => router.push('/(tabs)/rto-visits')}
+          />
+          <Button
+            title="Alerts & Notifications"
+            variant="secondary"
+            onPress={() => router.push('/(tabs)/alerts')}
+          />
+          {activeRole === 'agent' || activeRole === 'admin' ? (
+            <Button
+              title="Buyer & Seller Profiles"
+              variant="secondary"
+              onPress={() => router.push('/(tabs)/parties')}
+            />
+          ) : null}
+          {activeRole === 'admin' ? (
+            <>
+              <Button
+                title="Agent Workspace"
+                variant="secondary"
+                onPress={() => router.push('/(tabs)/agent-workspace')}
+              />
+              <Button
+                title="Payments & Receipts"
+                variant="secondary"
+                onPress={() => router.push('/(tabs)/payments')}
+              />
+            </>
+          ) : null}
+          {activeRole === 'agent' ? (
+            <Button
+              title="Analytics & Reports"
+              variant="secondary"
+              onPress={() => router.push('/(tabs)/reports')}
+            />
+          ) : null}
+        </View>
+      </Card>
     </ScrollView>
   );
 }

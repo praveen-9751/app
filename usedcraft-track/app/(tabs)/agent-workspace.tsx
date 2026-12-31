@@ -3,140 +3,86 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
-import { TransferCaseStatus } from '@/types/transfer';
-
-interface AssignedCase {
-  id: string;
-  applicationId: string;
-  vehicleRc: string;
-  customerName: string;
-  rtoOffice: string;
-  docsVerified: boolean;
-  updateRequested?: string;
-  status: TransferCaseStatus;
-}
-
-const STAGES: TransferCaseStatus[] = [
-  'created',
-  'verified',
-  'submitted',
-  'rto_processing',
-  'completed',
-];
-
-const INITIAL_ASSIGNED: AssignedCase[] = [
-  {
-    id: 'ac-1',
-    applicationId: 'UC-2026-849201',
-    vehicleRc: 'KA-01-AB-1234',
-    customerName: 'Jordan Vance',
-    rtoOffice: 'KA-01 Koramangala RTO',
-    docsVerified: false,
-    status: 'created',
-  },
-  {
-    id: 'ac-2',
-    applicationId: 'UC-2026-773190',
-    vehicleRc: 'MH-12-CD-9087',
-    customerName: 'Alex Mercer',
-    rtoOffice: 'MH-12 Pune RTO',
-    docsVerified: true,
-    status: 'submitted',
-  },
-];
+import { RoleGuard } from '@/components/RoleGuard';
+import { useAppStore } from '@/store/appStore';
 
 export default function AgentWorkspaceScreen() {
-  const [cases, setCases] = useState<AssignedCase[]>(INITIAL_ASSIGNED);
+  const {
+    transferCases,
+    verifyCaseDocs,
+    requestCaseUpdate,
+    advanceTransferCase,
+  } = useAppStore();
+  const [notes, setNotes] = useState<Record<string, string>>({});
 
-  const verifyDocs = (id: string) => {
-    setCases((prev) =>
-      prev.map((c) =>
-        c.id === id
-          ? { ...c, docsVerified: true, updateRequested: undefined }
-          : c
-      )
-    );
-  };
-
-  const requestUpdate = (id: string) => {
-    setCases((prev) =>
-      prev.map((c) =>
-        c.id === id
-          ? {
-              ...c,
-              updateRequested: 'Requested clear RC & ID re-upload from customer',
-            }
-          : c
-      )
-    );
-  };
-
-  const advanceStatus = (id: string) => {
-    setCases((prev) =>
-      prev.map((c) => {
-        if (c.id !== id) return c;
-        const idx = STAGES.indexOf(c.status);
-        if (idx < 0 || idx >= STAGES.length - 1) return c;
-        return { ...c, status: STAGES[idx + 1] };
-      })
-    );
+  const handleRequestUpdate = (id: string) => {
+    const msg = 'Requested clear RC & ID re-upload from customer';
+    requestCaseUpdate(id, msg);
+    setNotes((prev) => ({ ...prev, [id]: msg }));
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={styles.kicker}>AGENT WORKSPACE</Text>
-      <Text style={styles.title}>Assigned Cases</Text>
+    <RoleGuard allowedRoles={['agent', 'admin']}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.kicker}>AGENT WORKSPACE</Text>
+        <Text style={styles.title}>Assigned Cases ({transferCases.length})</Text>
 
-      {cases.map((c) => (
-        <Card key={c.id} style={styles.card}>
-          <View style={styles.row}>
-            <Text style={styles.appId}>{c.applicationId}</Text>
-            <Text style={styles.status}>
-              {c.status.replace('_', ' ').toUpperCase()}
-            </Text>
-          </View>
+        {transferCases.map((c) => {
+          const verified = c.status !== 'created';
+          return (
+            <Card key={c.id} style={styles.card}>
+              <View style={styles.row}>
+                <Text style={styles.appId}>{c.applicationId}</Text>
+                <Text style={styles.status}>
+                  {c.status.replace('_', ' ').toUpperCase()}
+                </Text>
+              </View>
 
-          <Text style={styles.vehicle}>
-            {c.vehicleRc} • {c.customerName}
-          </Text>
-          <Text style={styles.meta}>{c.rtoOffice}</Text>
-          <Text style={styles.meta}>
-            Documents: {c.docsVerified ? 'VERIFIED' : 'PENDING VERIFICATION'}
-          </Text>
+              <Text style={styles.vehicle}>
+                {c.vehicleRc} • {c.buyerName}
+              </Text>
+              <Text style={styles.meta}>
+                Seller: {c.sellerName} • {c.rtoOffice}
+              </Text>
+              <Text style={styles.meta}>
+                Documents: {verified ? 'VERIFIED' : 'PENDING VERIFICATION'}
+              </Text>
 
-          {c.updateRequested ? (
-            <Text style={styles.updateNote}>⚠ {c.updateRequested}</Text>
-          ) : null}
+              {notes[c.id] ? (
+                <Text style={styles.updateNote}>⚠ {notes[c.id]}</Text>
+              ) : null}
 
-          <View style={styles.actions}>
-            <Button
-              title={c.docsVerified ? 'Docs Verified' : 'Verify Docs'}
-              variant="secondary"
-              onPress={() => verifyDocs(c.id)}
-              style={styles.btn}
-            />
-            <Button
-              title="Request Update"
-              variant="secondary"
-              onPress={() => requestUpdate(c.id)}
-              style={styles.btn}
-            />
-          </View>
+              <View style={styles.actions}>
+                <Button
+                  title={verified ? 'Docs Verified' : 'Verify Docs'}
+                  variant="secondary"
+                  onPress={() => verifyCaseDocs(c.id)}
+                  style={styles.btn}
+                />
+                <Button
+                  title="Request Update"
+                  variant="secondary"
+                  onPress={() => handleRequestUpdate(c.id)}
+                  style={styles.btn}
+                />
+              </View>
 
-          {c.status !== 'completed' ? (
-            <Button
-              title="Advance Progress Status"
-              onPress={() => advanceStatus(c.id)}
-              style={styles.advanceBtn}
-            />
-          ) : null}
-        </Card>
-      ))}
-    </ScrollView>
+              {c.status !== 'completed' ? (
+                <Button
+                  title="Advance Progress Status"
+                  onPress={() => advanceTransferCase(c.id)}
+                  style={styles.advanceBtn}
+                />
+              ) : null}
+            </Card>
+          );
+        })}
+      </ScrollView>
+    </RoleGuard>
   );
 }
 

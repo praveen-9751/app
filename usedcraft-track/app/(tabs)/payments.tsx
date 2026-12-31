@@ -11,6 +11,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
+import { RoleGuard } from '@/components/RoleGuard';
 import {
   initiateRazorpayPayment,
   requestRazorpayRefund,
@@ -80,6 +81,7 @@ export default function PaymentsScreen() {
   };
 
   return (
+    <RoleGuard allowedRoles={['customer', 'admin']}>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -201,6 +203,7 @@ export default function PaymentsScreen() {
         </View>
       </Modal>
     </ScrollView>
+    </RoleGuard>
   );
 }
 

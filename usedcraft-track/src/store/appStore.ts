@@ -11,11 +11,35 @@ const STAGE_ORDER: TransferCaseStatus[] = [
   'completed',
 ];
 
+export interface ManagedUser {
+  id: string;
+  name: string;
+  email: string;
+  role: 'CUSTOMER' | 'AGENT';
+  active: boolean;
+}
+
+export interface ServicePricing {
+  ownershipFee: string;
+  nocFee: string;
+  conciergeFee: string;
+}
+
 interface AppStoreState {
   transferCases: TransferCase[];
   alerts: AlertRecord[];
+  managedUsers: ManagedUser[];
+  pricing: ServicePricing;
+  autoOcr: boolean;
+  maintenanceMode: boolean;
   addTransferCase: (tc: TransferCase) => void;
   advanceTransferCase: (id: string) => void;
+  verifyCaseDocs: (id: string) => void;
+  requestCaseUpdate: (id: string, note: string) => void;
+  toggleManagedUser: (id: string) => void;
+  updatePricing: (pricing: ServicePricing) => void;
+  toggleAutoOcr: () => void;
+  toggleMaintenanceMode: () => void;
 }
 
 export const useAppStore = create<AppStoreState>((set) => ({
@@ -53,6 +77,18 @@ export const useAppStore = create<AppStoreState>((set) => ({
       sentAt: '09:30 AM',
     },
   ],
+  managedUsers: [
+    { id: 'u1', name: 'Jordan Vance', email: 'customer@usedcraft.com', role: 'CUSTOMER', active: true },
+    { id: 'u2', name: 'Ravi Kumar', email: 'agent@usedcraft.com', role: 'AGENT', active: true },
+    { id: 'u3', name: 'Priya Nair', email: 'priya@usedcraft.com', role: 'AGENT', active: true },
+  ],
+  pricing: {
+    ownershipFee: '1499',
+    nocFee: '2499',
+    conciergeFee: '999',
+  },
+  autoOcr: true,
+  maintenanceMode: false,
 
   addTransferCase: (tc) => {
     recordAuditEvent({
@@ -116,4 +152,60 @@ export const useAppStore = create<AppStoreState>((set) => ({
       };
     });
   },
+
+  verifyCaseDocs: (id) => {
+    set((state) => {
+      const target = state.transferCases.find((c) => c.id === id);
+      if (!target) return state;
+      return {
+        transferCases: state.transferCases.map((c) =>
+          c.id === id && c.status === 'created' ? { ...c, status: 'verified' } : c
+        ),
+        alerts: [
+          {
+            id: `alt-${Date.now()}`,
+            category: 'documents',
+            title: 'Documents Verified',
+            message: `Agent verified documents for ${target.applicationId} (${target.vehicleRc}).`,
+            channels: ['in_app', 'push', 'email'],
+            sentAt: new Date().toLocaleTimeString(),
+          },
+          ...state.alerts,
+        ],
+      };
+    });
+  },
+
+  requestCaseUpdate: (id, note) => {
+    set((state) => {
+      const target = state.transferCases.find((c) => c.id === id);
+      if (!target) return state;
+      return {
+        alerts: [
+          {
+            id: `alt-${Date.now()}`,
+            category: 'documents',
+            title: `Update Requested (${target.applicationId})`,
+            message: note,
+            channels: ['in_app', 'push', 'sms'],
+            sentAt: new Date().toLocaleTimeString(),
+          },
+          ...state.alerts,
+        ],
+      };
+    });
+  },
+
+  toggleManagedUser: (id) => {
+    set((state) => ({
+      managedUsers: state.managedUsers.map((u) =>
+        u.id === id ? { ...u, active: !u.active } : u
+      ),
+    }));
+  },
+
+  updatePricing: (pricing) => set({ pricing }),
+  toggleAutoOcr: () => set((state) => ({ autoOcr: !state.autoOcr })),
+  toggleMaintenanceMode: () =>
+    set((state) => ({ maintenanceMode: !state.maintenanceMode })),
 }));
