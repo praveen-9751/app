@@ -52,8 +52,13 @@ export default function WelcomeScreen() {
           onPress={() => router.push('/(auth)/login')}
         />
         <Button
-          title="Complete Profile Setup"
+          title="Quick Demo Access"
           variant="secondary"
+          onPress={() => router.replace('/(tabs)')}
+        />
+        <Button
+          title="Complete Profile Setup"
+          variant="ghost"
           onPress={() => router.push('/(auth)/profile-setup')}
         />
       </View>

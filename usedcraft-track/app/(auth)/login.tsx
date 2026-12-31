@@ -120,6 +120,12 @@ export default function LoginScreen() {
       </Card>
 
       <Button
+        title="Quick Demo Access"
+        variant="secondary"
+        onPress={() => router.replace('/(tabs)')}
+      />
+
+      <Button
         title="Admin Role Recovery"
         variant="ghost"
         onPress={() => router.push('/(auth)/admin-recovery')}
