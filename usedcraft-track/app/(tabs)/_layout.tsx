@@ -1,3 +1,4 @@
+import { Text } from 'react-native';
 import { Tabs } from 'expo-router';
 import { colors } from '@/theme/tokens';
 
@@ -11,9 +12,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 64,
-          paddingBottom: 8,
-          paddingTop: 8,
+          height: 68,
+          paddingBottom: 10,
+          paddingTop: 6,
         },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
@@ -24,11 +25,41 @@ export default function TabsLayout() {
         },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Dashboard' }} />
-      <Tabs.Screen name="transfers" options={{ title: 'Transfers' }} />
-      <Tabs.Screen name="documents" options={{ title: 'Docs' }} />
-      <Tabs.Screen name="payments" options={{ title: 'Payments' }} />
-      <Tabs.Screen name="support" options={{ title: 'Support' }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Dashboard',
+          tabBarIcon: () => <Text style={{ fontSize: 16 }}>🏠</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="transfers"
+        options={{
+          title: 'Transfers',
+          tabBarIcon: () => <Text style={{ fontSize: 16 }}>🔄</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="documents"
+        options={{
+          title: 'Docs',
+          tabBarIcon: () => <Text style={{ fontSize: 16 }}>📄</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="payments"
+        options={{
+          title: 'Payments',
+          tabBarIcon: () => <Text style={{ fontSize: 16 }}>💳</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="support"
+        options={{
+          title: 'Support',
+          tabBarIcon: () => <Text style={{ fontSize: 16 }}>💬</Text>,
+        }}
+      />
       <Tabs.Screen name="inventory" options={{ href: null, title: 'Inventory' }} />
       <Tabs.Screen name="register-vehicle" options={{ href: null, title: 'Register Vehicle' }} />
       <Tabs.Screen name="rto-visits" options={{ href: null, title: 'RTO Visits' }} />

@@ -1,14 +1,18 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { colors, spacing } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAppStore } from '@/store/appStore';
+import { useAuthStore } from '@/store/authStore';
+import { UserRole } from '@/types/auth';
 
 export default function DashboardScreen() {
   const router = useRouter();
   const { transferCases, alerts } = useAppStore();
+  const { user, loginWithEmail } = useAuthStore();
+  const activeRole: UserRole = user?.role || 'customer';
   const activeCount = transferCases.filter((c) => c.status !== 'completed').length;
   const completedCount = transferCases.filter((c) => c.status === 'completed').length;
   const latestCase = transferCases[0];
@@ -19,8 +23,30 @@ export default function DashboardScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.kicker}>USEDCRAFT TRACK</Text>
+      <Text style={styles.kicker}>USEDCRAFT TRACK • {activeRole.toUpperCase()}</Text>
       <Text style={styles.title}>Command Center</Text>
+
+      <View style={styles.roleRow}>
+        {(['customer', 'agent', 'admin'] as UserRole[]).map((r) => (
+          <TouchableOpacity
+            key={r}
+            onPress={() => loginWithEmail(`${r}@usedcraft.com`, 'demo', r)}
+            style={[
+              styles.roleChip,
+              activeRole === r && styles.roleChipActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.roleText,
+                activeRole === r && styles.roleTextActive,
+              ]}
+            >
+              {r.toUpperCase()}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
 
       {/* Summary Metrics */}
       <View style={styles.metricsRow}>
@@ -201,5 +227,30 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.sm,
     marginTop: spacing.xs,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  roleChip: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+  },
+  roleChipActive: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentMuted,
+  },
+  roleText: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  roleTextActive: {
+    color: colors.accent,
   },
 });
