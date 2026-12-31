@@ -12,6 +12,7 @@ import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { DocumentCategory, VaultDocument } from '@/types/document';
+import { extractDocumentWithOcr, OcrResult } from '@/services/ocrService';
 
 const CATEGORIES: Array<{ key: DocumentCategory; label: string }> = [
   { key: 'rc', label: 'RC' },
@@ -49,11 +50,12 @@ export default function DocumentsScreen() {
   const [docs, setDocs] = useState<VaultDocument[]>(INITIAL_DOCS);
   const [previewDoc, setPreviewDoc] = useState<VaultDocument | null>(null);
   const [downloadNotice, setDownloadNotice] = useState('');
+  const [ocrMap, setOcrMap] = useState<Record<string, OcrResult>>({});
 
   const visibleDocs =
     filter === 'all' ? docs : docs.filter((d) => d.category === filter);
 
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!docTitle.trim()) return;
     const next: VaultDocument = {
       id: `doc-${Date.now()}`,
@@ -66,6 +68,13 @@ export default function DocumentsScreen() {
     };
     setDocs((prev) => [next, ...prev]);
     setDocTitle('');
+    const result = await extractDocumentWithOcr(next.title, next.fileName);
+    setOcrMap((prev) => ({ ...prev, [next.id]: result }));
+  };
+
+  const handleRunOcr = async (doc: VaultDocument) => {
+    const result = await extractDocumentWithOcr(doc.title, doc.fileName);
+    setOcrMap((prev) => ({ ...prev, [doc.id]: result }));
   };
 
   const handleDownload = (doc: VaultDocument) => {
@@ -164,7 +173,37 @@ export default function DocumentsScreen() {
           <Text style={styles.docMeta}>
             {doc.fileName} • {doc.sizeLabel} • {doc.uploadedAt}
           </Text>
+          {ocrMap[doc.id] ? (
+            <View style={styles.ocrBox}>
+              <Text
+                style={[
+                  styles.ocrStatus,
+                  ocrMap[doc.id].status !== 'verified' && styles.ocrFlagged,
+                ]}
+              >
+                OCR: {ocrMap[doc.id].status.toUpperCase()} (
+                {ocrMap[doc.id].confidence}%)
+              </Text>
+              {ocrMap[doc.id].extractedRc ? (
+                <Text style={styles.docMeta}>
+                  Extracted RC: {ocrMap[doc.id].extractedRc} • Holder:{' '}
+                  {ocrMap[doc.id].extractedName}
+                </Text>
+              ) : null}
+              {ocrMap[doc.id].flagReason ? (
+                <Text style={styles.flagText}>
+                  {ocrMap[doc.id].flagReason}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
           <View style={styles.docActions}>
+            <Button
+              title="OCR Verify"
+              variant="secondary"
+              onPress={() => handleRunOcr(doc)}
+              style={styles.actionBtn}
+            />
             <Button
               title="Preview"
               variant="secondary"
@@ -298,5 +337,25 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     borderRadius: radius.md,
     textAlign: 'center',
+  },
+  ocrBox: {
+    marginTop: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceElevated,
+    gap: 2,
+  },
+  ocrStatus: {
+    color: colors.success,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  ocrFlagged: {
+    color: colors.danger,
+  },
+  flagText: {
+    color: colors.accent,
+    fontSize: 12,
+    marginTop: 2,
   },
 });
