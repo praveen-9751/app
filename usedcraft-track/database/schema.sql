@@ -93,3 +93,21 @@ CREATE TABLE vehicles (
   status              TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'in_transfer', 'archived')),
   created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Buyer & Seller Profiles, Addresses, and Identity Documents
+CREATE TABLE party_profiles (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  party_type      TEXT NOT NULL CHECK (party_type IN ('buyer', 'seller')),
+  full_name       TEXT NOT NULL,
+  phone           TEXT NOT NULL,
+  email           TEXT,
+  address_line1   TEXT NOT NULL,
+  city            TEXT NOT NULL,
+  state           TEXT NOT NULL,
+  postal_code     TEXT NOT NULL,
+  id_type         TEXT NOT NULL CHECK (id_type IN ('national_id', 'drivers_license', 'passport')),
+  id_number       TEXT NOT NULL,
+  id_document_url TEXT,
+  verified        BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
