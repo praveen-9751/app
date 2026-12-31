@@ -228,9 +228,4 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing.md,
   },
-  quickTitle: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
-  },
 });

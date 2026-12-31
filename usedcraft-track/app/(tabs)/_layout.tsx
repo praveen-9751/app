@@ -73,7 +73,6 @@ export default function TabsLayout() {
           tabBarIcon: () => <Text style={{ fontSize: 16 }}>⚙️</Text>,
         }}
       />
-      <Tabs.Screen name="inventory" options={{ href: null, title: 'Inventory' }} />
       <Tabs.Screen name="register-vehicle" options={{ href: null, title: 'Register Vehicle' }} />
       <Tabs.Screen name="rto-visits" options={{ href: null, title: 'RTO Visits' }} />
       <Tabs.Screen name="alerts" options={{ href: null, title: 'Alerts' }} />
@@ -102,7 +101,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="parties" options={{ href: null, title: 'Buyer & Seller' }} />
-      <Tabs.Screen name="scan" options={{ href: null, title: 'Scan Tag' }} />
     </Tabs>
   );
 }

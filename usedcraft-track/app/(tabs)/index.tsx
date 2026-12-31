@@ -90,9 +90,9 @@ export default function DashboardScreen() {
       {/* Pending Documents */}
       <Card style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>Pending Documents</Text>
-        <Text style={styles.listItem}>• Bill of Lading — Craft #102</Text>
-        <Text style={styles.listItem}>• Condition Inspection — Craft #103</Text>
-        <Text style={styles.listItem}>• Insurance Release — Transfer #TR-409</Text>
+        <Text style={styles.listItem}>• Form 29 & Form 30 — KA-01-AB-1234</Text>
+        <Text style={styles.listItem}>• Insurance Release — MH-12-CD-9087</Text>
+        <Text style={styles.listItem}>• Buyer KYC Verification — UC-2026-773190</Text>
       </Card>
 
       {/* Alerts */}
