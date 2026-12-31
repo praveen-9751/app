@@ -111,3 +111,16 @@ CREATE TABLE party_profiles (
   verified        BOOLEAN NOT NULL DEFAULT FALSE,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Transfer Cases (Vehicle + Buyer + Seller + RTO + Transfer Type + Application ID)
+CREATE TABLE transfer_cases (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  application_id  TEXT UNIQUE NOT NULL,
+  vehicle_id      UUID NOT NULL REFERENCES vehicles(id),
+  buyer_id        UUID NOT NULL REFERENCES party_profiles(id),
+  seller_id       UUID NOT NULL REFERENCES party_profiles(id),
+  rto_office      TEXT NOT NULL,
+  transfer_type   TEXT NOT NULL CHECK (transfer_type IN ('ownership_transfer', 'interstate_noc', 'hypothecation_termination', 'commercial_permit')),
+  status          TEXT NOT NULL DEFAULT 'submitted' CHECK (status IN ('draft', 'submitted', 'rto_processing', 'approved', 'completed')),
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -1,0 +1,233 @@
+import { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+import { colors, radius, spacing } from '@/theme/tokens';
+import { Card } from '@/components/Card';
+import { Input } from '@/components/Input';
+import { Button } from '@/components/Button';
+import { TransferCase, TransferType } from '@/types/transfer';
+
+const TRANSFER_TYPES: Array<{ key: TransferType; label: string }> = [
+  { key: 'ownership_transfer', label: 'Ownership' },
+  { key: 'interstate_noc', label: 'Interstate NOC' },
+  { key: 'hypothecation_termination', label: 'Hypothecation' },
+  { key: 'commercial_permit', label: 'Commercial' },
+];
+
+function generateApplicationId() {
+  const year = new Date().getFullYear();
+  const rand = Math.floor(100000 + Math.random() * 900000);
+  return `UC-${year}-${rand}`;
+}
+
+export default function TransfersScreen() {
+  const [vehicleRc, setVehicleRc] = useState('');
+  const [buyerName, setBuyerName] = useState('');
+  const [sellerName, setSellerName] = useState('');
+  const [rtoOffice, setRtoOffice] = useState('');
+  const [transferType, setTransferType] =
+    useState<TransferType>('ownership_transfer');
+  const [cases, setCases] = useState<TransferCase[]>([]);
+
+  const handleCreate = () => {
+    if (
+      !vehicleRc.trim() ||
+      !buyerName.trim() ||
+      !sellerName.trim() ||
+      !rtoOffice.trim()
+    ) {
+      return;
+    }
+
+    const newCase: TransferCase = {
+      id: Date.now().toString(),
+      applicationId: generateApplicationId(),
+      vehicleRc: vehicleRc.trim().toUpperCase(),
+      buyerName: buyerName.trim(),
+      sellerName: sellerName.trim(),
+      rtoOffice: rtoOffice.trim(),
+      transferType,
+      status: 'submitted',
+      createdAt: new Date().toISOString(),
+    };
+
+    setCases((prev) => [newCase, ...prev]);
+    setVehicleRc('');
+    setBuyerName('');
+    setSellerName('');
+    setRtoOffice('');
+  };
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <Text style={styles.kicker}>RTO & DISPATCH</Text>
+      <Text style={styles.title}>Transfer Cases</Text>
+
+      <Card style={styles.card}>
+        <Input
+          label="Vehicle RC Number"
+          value={vehicleRc}
+          onChangeText={setVehicleRc}
+          autoCapitalize="characters"
+          placeholder="KA-01-AB-1234"
+        />
+        <Input
+          label="Buyer Name / ID"
+          value={buyerName}
+          onChangeText={setBuyerName}
+          placeholder="Jordan Vance"
+        />
+        <Input
+          label="Seller Name / ID"
+          value={sellerName}
+          onChangeText={setSellerName}
+          placeholder="Alex Mercer"
+        />
+        <Input
+          label="RTO Office"
+          value={rtoOffice}
+          onChangeText={setRtoOffice}
+          placeholder="KA-01 Koramangala RTO"
+        />
+
+        <Text style={styles.label}>TRANSFER TYPE</Text>
+        <View style={styles.typeGrid}>
+          {TRANSFER_TYPES.map((t) => (
+            <TouchableOpacity
+              key={t.key}
+              onPress={() => setTransferType(t.key)}
+              style={[
+                styles.chip,
+                transferType === t.key && styles.chipActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  transferType === t.key && styles.chipTextActive,
+                ]}
+              >
+                {t.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Button title="Create Transfer Case" onPress={handleCreate} />
+      </Card>
+
+      {cases.map((c) => (
+        <Card key={c.id} style={styles.caseCard}>
+          <View style={styles.row}>
+            <Text style={styles.appId}>{c.applicationId}</Text>
+            <Text style={styles.status}>{c.status.toUpperCase()}</Text>
+          </View>
+          <Text style={styles.caseTitle}>
+            {c.vehicleRc} • {c.rtoOffice}
+          </Text>
+          <Text style={styles.caseMeta}>
+            Seller: {c.sellerName} → Buyer: {c.buyerName}
+          </Text>
+          <Text style={styles.caseMeta}>
+            Type: {c.transferType.replace('_', ' ')}
+          </Text>
+        </Card>
+      ))}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  kicker: {
+    color: colors.accent,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+  },
+  title: {
+    color: colors.textPrimary,
+    fontSize: 26,
+    fontWeight: '700',
+  },
+  card: {
+    gap: spacing.md,
+  },
+  label: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
+  typeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  chip: {
+    width: '48%',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceElevated,
+    alignItems: 'center',
+  },
+  chipActive: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentMuted,
+  },
+  chipText: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  chipTextActive: {
+    color: colors.accent,
+  },
+  caseCard: {
+    gap: spacing.xs,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  appId: {
+    color: colors.accent,
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  status: {
+    color: colors.info,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  caseTitle: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  caseMeta: {
+    color: colors.textSecondary,
+    fontSize: 13,
+  },
+});
