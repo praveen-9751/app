@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Modal,
+  Platform,
 } from 'react-native';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
@@ -28,6 +29,10 @@ export default function DocumentsScreen() {
   const [filter, setFilter] = useState<'all' | DocumentCategory>('all');
   const [uploadCategory, setUploadCategory] = useState<DocumentCategory>('rc');
   const [docTitle, setDocTitle] = useState('');
+  const [selectedFile, setSelectedFile] = useState<{
+    name: string;
+    sizeLabel: string;
+  } | null>(null);
   const [docs, setDocs] = useState<VaultDocument[]>(INITIAL_DOCS);
   const [previewDoc, setPreviewDoc] = useState<VaultDocument | null>(null);
   const [downloadNotice, setDownloadNotice] = useState('');
@@ -36,19 +41,45 @@ export default function DocumentsScreen() {
   const visibleDocs =
     filter === 'all' ? docs : docs.filter((d) => d.category === filter);
 
+  const handlePickFile = () => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.pdf,image/*';
+      input.onchange = () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        const sizeLabel = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+        setSelectedFile({ name: file.name, sizeLabel });
+        if (!docTitle.trim()) {
+          setDocTitle(file.name.replace(/\.[^.]+$/, ''));
+        }
+      };
+      input.click();
+    } else {
+      setSelectedFile({
+        name: `${uploadCategory}_${Date.now()}.pdf`,
+        sizeLabel: '950 KB',
+      });
+    }
+  };
+
   const handleUpload = async () => {
-    if (!docTitle.trim()) return;
+    if (!docTitle.trim() && !selectedFile) return;
+    const finalTitle = docTitle.trim() || selectedFile?.name || 'Document';
     const next: VaultDocument = {
       id: `doc-${Date.now()}`,
       category: uploadCategory,
-      title: docTitle.trim(),
-      fileName: `${uploadCategory}_${Date.now()}.pdf`,
-      sizeLabel: '950 KB',
+      title: finalTitle,
+      fileName: selectedFile?.name || `${uploadCategory}_${Date.now()}.pdf`,
+      sizeLabel: selectedFile?.sizeLabel || '950 KB',
       encrypted: true,
       uploadedAt: 'Just now',
     };
     setDocs((prev) => [next, ...prev]);
     setDocTitle('');
+    setSelectedFile(null);
     const result = await extractDocumentWithOcr(next.title, next.fileName);
     setOcrMap((prev) => ({ ...prev, [next.id]: result }));
   };
@@ -80,6 +111,11 @@ export default function DocumentsScreen() {
           value={docTitle}
           onChangeText={setDocTitle}
           placeholder="e.g. Seller Address Proof"
+        />
+        <Button
+          title={selectedFile ? `File: ${selectedFile.name}` : 'Choose File (PDF / Image)'}
+          variant="secondary"
+          onPress={handlePickFile}
         />
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chipRow}>
@@ -180,7 +216,7 @@ export default function DocumentsScreen() {
           ) : null}
           <View style={styles.docActions}>
             <Button
-              title="OCR Verify"
+              title="OCR"
               variant="secondary"
               onPress={() => handleRunOcr(doc)}
               style={styles.actionBtn}
@@ -301,7 +337,8 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     flex: 1,
-    height: 42,
+    height: 40,
+    paddingHorizontal: spacing.xs,
   },
   modalBackdrop: {
     flex: 1,
