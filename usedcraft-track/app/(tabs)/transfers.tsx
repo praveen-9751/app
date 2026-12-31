@@ -11,7 +11,11 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
-import { TransferCase, TransferType } from '@/types/transfer';
+import {
+  TransferCase,
+  TransferCaseStatus,
+  TransferType,
+} from '@/types/transfer';
 import {
   generateForm29,
   generateForm30,
@@ -28,6 +32,14 @@ const TRANSFER_TYPES: Array<{ key: TransferType; label: string }> = [
   { key: 'interstate_noc', label: 'Interstate NOC' },
   { key: 'hypothecation_termination', label: 'Hypothecation' },
   { key: 'commercial_permit', label: 'Commercial' },
+];
+
+const CASE_STAGES: Array<{ key: TransferCaseStatus; label: string }> = [
+  { key: 'created', label: 'Created' },
+  { key: 'verified', label: 'Verified' },
+  { key: 'submitted', label: 'Submitted' },
+  { key: 'rto_processing', label: 'RTO' },
+  { key: 'completed', label: 'Done' },
 ];
 
 function generateApplicationId() {
@@ -73,7 +85,7 @@ export default function TransfersScreen() {
       sellerName: sellerName.trim(),
       rtoOffice: rtoOffice.trim(),
       transferType,
-      status: 'submitted',
+      status: 'created',
       createdAt: new Date().toISOString(),
     };
 
@@ -82,6 +94,17 @@ export default function TransfersScreen() {
     setBuyerName('');
     setSellerName('');
     setRtoOffice('');
+  };
+
+  const advanceCaseStage = (id: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const idx = CASE_STAGES.findIndex((s) => s.key === c.status);
+        if (idx < 0 || idx >= CASE_STAGES.length - 1) return c;
+        return { ...c, status: CASE_STAGES[idx + 1].key };
+      })
+    );
   };
 
   const requiredDocs = getRequiredDocuments(
@@ -247,6 +270,43 @@ export default function TransfersScreen() {
           <Text style={styles.caseMeta}>
             Type: {c.transferType.replace('_', ' ')}
           </Text>
+
+          <View style={styles.stageRow}>
+            {CASE_STAGES.map((stage, idx) => {
+              const currentIdx = CASE_STAGES.findIndex(
+                (s) => s.key === c.status
+              );
+              const active = idx <= currentIdx;
+              return (
+                <View key={stage.key} style={styles.stageItem}>
+                  <View
+                    style={[
+                      styles.stageDot,
+                      active && styles.stageDotActive,
+                    ]}
+                  />
+                  <Text
+                    style={[
+                      styles.stageLabel,
+                      active && styles.stageLabelActive,
+                    ]}
+                  >
+                    {stage.label}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+
+          {c.status !== 'completed' ? (
+            <Button
+              title="Advance Stage"
+              variant="secondary"
+              onPress={() => advanceCaseStage(c.id)}
+              style={styles.advanceBtn}
+            />
+          ) : null}
+
           <View style={styles.formActions}>
             <Button
               title="Form 29"
@@ -447,5 +507,37 @@ const styles = StyleSheet.create({
   },
   statusMissing: {
     color: colors.danger,
+  },
+  stageRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  stageItem: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 4,
+  },
+  stageDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.border,
+  },
+  stageDotActive: {
+    backgroundColor: colors.accent,
+  },
+  stageLabel: {
+    color: colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  stageLabelActive: {
+    color: colors.textPrimary,
+  },
+  advanceBtn: {
+    height: 38,
+    marginTop: spacing.xs,
   },
 });

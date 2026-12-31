@@ -5,10 +5,10 @@ export type TransferType =
   | 'commercial_permit';
 
 export type TransferCaseStatus =
-  | 'draft'
+  | 'created'
+  | 'verified'
   | 'submitted'
   | 'rto_processing'
-  | 'approved'
   | 'completed';
 
 export interface TransferCase {
