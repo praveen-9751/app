@@ -10,6 +10,7 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
+import { RoleGuard } from '@/components/RoleGuard';
 
 type SupportTab = 'chat' | 'tickets' | 'faqs';
 
@@ -103,6 +104,7 @@ export default function SupportScreen() {
   };
 
   return (
+    <RoleGuard allowedRoles={['customer', 'agent']}>
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -236,6 +238,7 @@ export default function SupportScreen() {
         </View>
       ) : null}
     </ScrollView>
+    </RoleGuard>
   );
 }
 
