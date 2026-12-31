@@ -61,7 +61,30 @@ export default function TransfersScreen() {
   const [docStatuses, setDocStatuses] = useState<
     Record<string, DocCompletionStatus>
   >({});
-  const [cases, setCases] = useState<TransferCase[]>([]);
+  const [cases, setCases] = useState<TransferCase[]>([
+    {
+      id: 'tc-1',
+      applicationId: 'UC-2026-849201',
+      vehicleRc: 'KA-01-AB-1234',
+      buyerName: 'Jordan Vance',
+      sellerName: 'Alex Mercer',
+      rtoOffice: 'KA-01 Koramangala RTO',
+      transferType: 'ownership_transfer',
+      status: 'rto_processing',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'tc-2',
+      applicationId: 'UC-2026-773190',
+      vehicleRc: 'MH-12-CD-9087',
+      buyerName: 'Priya Nair',
+      sellerName: 'Ravi Kumar',
+      rtoOffice: 'MH-12 Pune RTO',
+      transferType: 'interstate_noc',
+      status: 'verified',
+      createdAt: new Date().toISOString(),
+    },
+  ]);
   const [printPreview, setPrintPreview] = useState<{
     title: string;
     body: string;

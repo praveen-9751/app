@@ -27,7 +27,30 @@ export default function PaymentsScreen() {
   const [applicationId, setApplicationId] = useState('');
   const [selectedService, setSelectedService] = useState(SERVICES[0]);
   const [loading, setLoading] = useState(false);
-  const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
+  const [transactions, setTransactions] = useState<PaymentTransaction[]>([
+    {
+      id: 'txn-1',
+      applicationId: 'UC-2026-849201',
+      serviceName: 'Ownership Transfer',
+      amountInr: 1499,
+      razorpayOrderId: 'order_UC849201',
+      razorpayPaymentId: 'pay_RZP849201',
+      receiptNumber: 'RCPT-2026-849201',
+      status: 'paid',
+      createdAt: 'Today, 09:45 AM',
+    },
+    {
+      id: 'txn-2',
+      applicationId: 'UC-2026-773190',
+      serviceName: 'Interstate NOC',
+      amountInr: 2499,
+      razorpayOrderId: 'order_UC773190',
+      razorpayPaymentId: 'pay_RZP773190',
+      receiptNumber: 'RCPT-2026-773190',
+      status: 'paid',
+      createdAt: 'Yesterday, 04:15 PM',
+    },
+  ]);
   const [receiptTxn, setReceiptTxn] = useState<PaymentTransaction | null>(null);
 
   const handlePay = async () => {
