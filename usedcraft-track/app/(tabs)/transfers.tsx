@@ -17,6 +17,11 @@ import {
   generateForm30,
   generateApplicationPacket,
 } from '@/services/formGenerator';
+import {
+  getRequiredDocuments,
+  DocCompletionStatus,
+} from '@/services/checklistService';
+import { VehicleCategory } from '@/types/vehicle';
 
 const TRANSFER_TYPES: Array<{ key: TransferType; label: string }> = [
   { key: 'ownership_transfer', label: 'Ownership' },
@@ -36,8 +41,14 @@ export default function TransfersScreen() {
   const [buyerName, setBuyerName] = useState('');
   const [sellerName, setSellerName] = useState('');
   const [rtoOffice, setRtoOffice] = useState('');
+  const [stateCode, setStateCode] = useState('KA');
+  const [vehicleCategory, setVehicleCategory] =
+    useState<VehicleCategory>('car');
   const [transferType, setTransferType] =
     useState<TransferType>('ownership_transfer');
+  const [docStatuses, setDocStatuses] = useState<
+    Record<string, DocCompletionStatus>
+  >({});
   const [cases, setCases] = useState<TransferCase[]>([]);
   const [printPreview, setPrintPreview] = useState<{
     title: string;
@@ -71,6 +82,26 @@ export default function TransfersScreen() {
     setBuyerName('');
     setSellerName('');
     setRtoOffice('');
+  };
+
+  const requiredDocs = getRequiredDocuments(
+    vehicleCategory,
+    transferType,
+    stateCode,
+    rtoOffice
+  ).map((d) => ({
+    ...d,
+    status: docStatuses[d.id] || d.status,
+  }));
+
+  const cycleDocStatus = (id: string, current: DocCompletionStatus) => {
+    const next: DocCompletionStatus =
+      current === 'missing'
+        ? 'pending'
+        : current === 'pending'
+          ? 'completed'
+          : 'missing';
+    setDocStatuses((prev) => ({ ...prev, [id]: next }));
   };
 
   return (
@@ -109,6 +140,42 @@ export default function TransfersScreen() {
           onChangeText={setRtoOffice}
           placeholder="KA-01 Koramangala RTO"
         />
+        <Input
+          label="State Code"
+          value={stateCode}
+          onChangeText={setStateCode}
+          autoCapitalize="characters"
+          placeholder="KA"
+        />
+
+        <Text style={styles.label}>VEHICLE CATEGORY</Text>
+        <View style={styles.typeGrid}>
+          {(
+            [
+              { key: 'two_wheeler', label: 'Two Wheeler' },
+              { key: 'car', label: 'Car' },
+              { key: 'commercial', label: 'Commercial' },
+            ] as Array<{ key: VehicleCategory; label: string }>
+          ).map((v) => (
+            <TouchableOpacity
+              key={v.key}
+              onPress={() => setVehicleCategory(v.key)}
+              style={[
+                styles.chip,
+                vehicleCategory === v.key && styles.chipActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  vehicleCategory === v.key && styles.chipTextActive,
+                ]}
+              >
+                {v.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
         <Text style={styles.label}>TRANSFER TYPE</Text>
         <View style={styles.typeGrid}>
@@ -134,6 +201,35 @@ export default function TransfersScreen() {
         </View>
 
         <Button title="Create Transfer Case" onPress={handleCreate} />
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.caseTitle}>
+          Required Documents ({requiredDocs.filter((d) => d.status === 'completed').length}/
+          {requiredDocs.length} Completed)
+        </Text>
+        {requiredDocs.map((doc) => (
+          <TouchableOpacity
+            key={doc.id}
+            onPress={() => cycleDocStatus(doc.id, doc.status)}
+            style={styles.docCheckRow}
+          >
+            <View style={styles.docCheckInfo}>
+              <Text style={styles.docCheckName}>{doc.name}</Text>
+              <Text style={styles.caseMeta}>{doc.reason}</Text>
+            </View>
+            <Text
+              style={[
+                styles.docCheckStatus,
+                doc.status === 'completed' && styles.statusDone,
+                doc.status === 'pending' && styles.statusPending,
+                doc.status === 'missing' && styles.statusMissing,
+              ]}
+            >
+              {doc.status.toUpperCase()}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </Card>
 
       {cases.map((c) => (
@@ -321,5 +417,35 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     fontSize: 12,
     lineHeight: 18,
+  },
+  docCheckRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  docCheckInfo: {
+    flex: 1,
+    marginRight: spacing.sm,
+  },
+  docCheckName: {
+    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  docCheckStatus: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  statusDone: {
+    color: colors.success,
+  },
+  statusPending: {
+    color: colors.accent,
+  },
+  statusMissing: {
+    color: colors.danger,
   },
 });
