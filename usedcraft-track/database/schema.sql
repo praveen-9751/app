@@ -77,3 +77,19 @@ CREATE TABLE transactions (
   status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed', 'cancelled')),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Vehicle Registration (Two Wheelers, Cars, Commercial Vehicles)
+CREATE TABLE vehicles (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id            UUID REFERENCES users(id) ON DELETE SET NULL,
+  category            TEXT NOT NULL CHECK (category IN ('two_wheeler', 'car', 'commercial')),
+  rc_number           TEXT UNIQUE NOT NULL,
+  vin_chassis_number  TEXT UNIQUE NOT NULL,
+  engine_number       TEXT NOT NULL,
+  make                TEXT NOT NULL,
+  model               TEXT NOT NULL,
+  manufacture_year    INT,
+  rc_document_url     TEXT,
+  status              TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'in_transfer', 'archived')),
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
