@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "UsedCraft Track",
+    "slug": "usedcraft-track",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "usedcraft-track",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"]
+  }
+}
