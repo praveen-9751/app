@@ -9,6 +9,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      key={role}
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.textPrimary,

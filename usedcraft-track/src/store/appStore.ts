@@ -42,53 +42,99 @@ interface AppStoreState {
   toggleMaintenanceMode: () => void;
 }
 
-export const useAppStore = create<AppStoreState>((set) => ({
-  transferCases: [
-    {
-      id: 'tc-1',
-      applicationId: 'UC-2026-849201',
-      vehicleRc: 'KA-01-AB-1234',
-      buyerName: 'Jordan Vance',
-      sellerName: 'Alex Mercer',
-      rtoOffice: 'KA-01 Koramangala RTO',
-      transferType: 'ownership_transfer',
-      status: 'rto_processing',
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: 'tc-2',
-      applicationId: 'UC-2026-773190',
-      vehicleRc: 'MH-12-CD-9087',
-      buyerName: 'Priya Nair',
-      sellerName: 'Ravi Kumar',
-      rtoOffice: 'MH-12 Pune RTO',
-      transferType: 'interstate_noc',
-      status: 'verified',
-      createdAt: new Date().toISOString(),
-    },
-  ],
-  alerts: [
-    {
-      id: 'alt-1',
-      category: 'appointments',
-      title: 'RTO Visit Reminder',
-      message: 'Your KA-01 RTO visit is scheduled for Jan 02 at 09:30 AM.',
-      channels: ['in_app', 'push', 'sms', 'email'],
-      sentAt: '09:30 AM',
-    },
-  ],
-  managedUsers: [
-    { id: 'u1', name: 'Jordan Vance', email: 'customer@usedcraft.com', role: 'CUSTOMER', active: true },
-    { id: 'u2', name: 'Ravi Kumar', email: 'agent@usedcraft.com', role: 'AGENT', active: true },
-    { id: 'u3', name: 'Priya Nair', email: 'priya@usedcraft.com', role: 'AGENT', active: true },
-  ],
-  pricing: {
+const STORAGE_KEY = 'usedcraft_app_store_v1';
+
+const DEFAULT_CASES: TransferCase[] = [
+  {
+    id: 'tc-1',
+    applicationId: 'UC-2026-849201',
+    vehicleRc: 'KA-01-AB-1234',
+    buyerName: 'Jordan Vance',
+    sellerName: 'Alex Mercer',
+    rtoOffice: 'KA-01 Koramangala RTO',
+    transferType: 'ownership_transfer',
+    status: 'rto_processing',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'tc-2',
+    applicationId: 'UC-2026-773190',
+    vehicleRc: 'MH-12-CD-9087',
+    buyerName: 'Priya Nair',
+    sellerName: 'Ravi Kumar',
+    rtoOffice: 'MH-12 Pune RTO',
+    transferType: 'interstate_noc',
+    status: 'verified',
+    createdAt: new Date().toISOString(),
+  },
+];
+
+const DEFAULT_ALERTS: AlertRecord[] = [
+  {
+    id: 'alt-1',
+    category: 'appointments',
+    title: 'RTO Visit Reminder',
+    message: 'Your KA-01 RTO visit is scheduled for Jan 02 at 09:30 AM.',
+    channels: ['in_app', 'push', 'sms', 'email'],
+    sentAt: '09:30 AM',
+  },
+];
+
+const DEFAULT_USERS: ManagedUser[] = [
+  { id: 'u1', name: 'Jordan Vance', email: 'customer@usedcraft.com', role: 'CUSTOMER', active: true },
+  { id: 'u2', name: 'Ravi Kumar', email: 'agent@usedcraft.com', role: 'AGENT', active: true },
+  { id: 'u3', name: 'Priya Nair', email: 'priya@usedcraft.com', role: 'AGENT', active: true },
+];
+
+function loadPersisted() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persist(state: {
+  transferCases: TransferCase[];
+  alerts: AlertRecord[];
+  managedUsers: ManagedUser[];
+  pricing: ServicePricing;
+  autoOcr: boolean;
+  maintenanceMode: boolean;
+}) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        transferCases: state.transferCases,
+        alerts: state.alerts,
+        managedUsers: state.managedUsers,
+        pricing: state.pricing,
+        autoOcr: state.autoOcr,
+        maintenanceMode: state.maintenanceMode,
+      })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+const persisted = loadPersisted();
+
+export const useAppStore = create<AppStoreState>((set, get) => ({
+  transferCases: persisted?.transferCases || DEFAULT_CASES,
+  alerts: persisted?.alerts || DEFAULT_ALERTS,
+  managedUsers: persisted?.managedUsers || DEFAULT_USERS,
+  pricing: persisted?.pricing || {
     ownershipFee: '1499',
     nocFee: '2499',
     conciergeFee: '999',
   },
-  autoOcr: true,
-  maintenanceMode: false,
+  autoOcr: persisted?.autoOcr ?? true,
+  maintenanceMode: persisted?.maintenanceMode ?? false,
 
   addTransferCase: (tc) => {
     recordAuditEvent({
@@ -111,6 +157,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
         ...state.alerts,
       ],
     }));
+    persist(get());
   },
 
   advanceTransferCase: (id) => {
@@ -151,6 +198,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
         ],
       };
     });
+    persist(get());
   },
 
   verifyCaseDocs: (id) => {
@@ -174,6 +222,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
         ],
       };
     });
+    persist(get());
   },
 
   requestCaseUpdate: (id, note) => {
@@ -194,6 +243,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
         ],
       };
     });
+    persist(get());
   },
 
   toggleManagedUser: (id) => {
@@ -202,10 +252,19 @@ export const useAppStore = create<AppStoreState>((set) => ({
         u.id === id ? { ...u, active: !u.active } : u
       ),
     }));
+    persist(get());
   },
 
-  updatePricing: (pricing) => set({ pricing }),
-  toggleAutoOcr: () => set((state) => ({ autoOcr: !state.autoOcr })),
-  toggleMaintenanceMode: () =>
-    set((state) => ({ maintenanceMode: !state.maintenanceMode })),
+  updatePricing: (pricing) => {
+    set({ pricing });
+    persist(get());
+  },
+  toggleAutoOcr: () => {
+    set((state) => ({ autoOcr: !state.autoOcr }));
+    persist(get());
+  },
+  toggleMaintenanceMode: () => {
+    set((state) => ({ maintenanceMode: !state.maintenanceMode }));
+    persist(get());
+  },
 }));

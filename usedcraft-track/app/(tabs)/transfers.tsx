@@ -71,20 +71,26 @@ export default function TransfersScreen() {
     title: string;
     body: string;
   } | null>(null);
+  const [formError, setFormError] = useState('');
+  const [formSuccess, setFormSuccess] = useState('');
 
   const handleCreate = () => {
+    setFormError('');
+    setFormSuccess('');
     if (
       !vehicleRc.trim() ||
       !buyerName.trim() ||
       !sellerName.trim() ||
       !rtoOffice.trim()
     ) {
+      setFormError('Please fill Vehicle RC, Buyer Name, Seller Name, and RTO Office.');
       return;
     }
 
+    const appId = generateApplicationId();
     const newCase: TransferCase = {
       id: Date.now().toString(),
-      applicationId: generateApplicationId(),
+      applicationId: appId,
       vehicleRc: vehicleRc.trim().toUpperCase(),
       buyerName: buyerName.trim(),
       sellerName: sellerName.trim(),
@@ -95,6 +101,7 @@ export default function TransfersScreen() {
     };
 
     addTransferCase(newCase);
+    setFormSuccess(`Created ${appId} — now visible in Agent Workspace & Dashboard.`);
     setVehicleRc('');
     setBuyerName('');
     setSellerName('');
@@ -226,6 +233,12 @@ export default function TransfersScreen() {
           ))}
         </View>
 
+        {formError ? (
+          <Text style={styles.statusMissing}>{formError}</Text>
+        ) : null}
+        {formSuccess ? (
+          <Text style={styles.statusDone}>{formSuccess}</Text>
+        ) : null}
         <Button title="Create Transfer Case" onPress={handleCreate} />
       </Card>
 
