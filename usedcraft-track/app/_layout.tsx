@@ -7,6 +7,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="light" />
       <Stack
+        initialRouteName="(auth)"
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.textPrimary,
