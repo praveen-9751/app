@@ -33,8 +33,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="alerts" options={{ title: 'Alerts' }} />
       <Tabs.Screen name="support" options={{ title: 'Support' }} />
       <Tabs.Screen name="agent-workspace" options={{ title: 'Agent' }} />
-      <Tabs.Screen name="support" options={{ title: 'Support' }} />
-      <Tabs.Screen name="agent-workspace" options={{ title: 'Agent' }} />
       <Tabs.Screen name="admin-panel" options={{ title: 'Admin' }} />
       <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
       <Tabs.Screen name="documents" options={{ title: 'Docs' }} />
