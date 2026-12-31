@@ -41,6 +41,7 @@ export default function TabsLayout() {
         name="transfers"
         options={{
           title: 'Transfers',
+          href: role === 'customer' || role === 'admin' ? undefined : null,
           tabBarIcon: () => <Text style={{ fontSize: 16 }}>🔄</Text>,
         }}
       />
