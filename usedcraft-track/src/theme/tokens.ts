@@ -1,16 +1,16 @@
 export const colors = {
-  background: '#0B0D10',
-  surface: '#14181F',
-  surfaceElevated: '#1C222B',
-  border: '#262E3A',
-  textPrimary: '#F5F7FA',
-  textSecondary: '#94A0B2',
-  accent: '#F59E0B',      // Warm automotive amber
-  accentMuted: 'rgba(245, 158, 11, 0.14)',
+  background: '#FAF8F5',
+  surface: '#FFFFFF',
+  surfaceElevated: '#F3EFEA',
+  border: '#ECE7E1',
+  textPrimary: '#18181B',
+  textSecondary: '#71717A',
+  accent: '#F87B62',      // Coral-salmon primary accent
+  accentMuted: 'rgba(248, 123, 98, 0.14)',
   success: '#10B981',
   successMuted: 'rgba(16, 185, 129, 0.14)',
-  info: '#38BDF8',
-  infoMuted: 'rgba(56, 189, 248, 0.14)',
+  info: '#3B82F6',
+  infoMuted: 'rgba(59, 130, 246, 0.14)',
   danger: '#EF4444',
 };
 
@@ -23,8 +23,8 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8,
-  md: 14,
+  sm: 10,
+  md: 16,
   lg: 20,
   full: 999,
 };

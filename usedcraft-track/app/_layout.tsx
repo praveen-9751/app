@@ -7,7 +7,7 @@ export default function RootLayout() {
   return (
     <View style={styles.outer}>
       <View style={styles.mobileFrame}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <Stack
           initialRouteName="(auth)"
           screenOptions={{
@@ -34,7 +34,7 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   outer: {
     flex: 1,
-    backgroundColor: '#050608',
+    backgroundColor: '#EFE9E1',
     alignItems: 'center',
   },
   mobileFrame: {

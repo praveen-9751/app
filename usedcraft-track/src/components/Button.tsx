@@ -58,7 +58,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     height: 48,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   textPrimary: {
-    color: colors.background,
+    color: '#FFFFFF',
   },
   textLight: {
     color: colors.textPrimary,
