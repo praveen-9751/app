@@ -60,6 +60,13 @@ export default function TabsLayout() {
           tabBarIcon: () => <Text style={{ fontSize: 16 }}>💬</Text>,
         }}
       />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          tabBarIcon: () => <Text style={{ fontSize: 16 }}>⚙️</Text>,
+        }}
+      />
       <Tabs.Screen name="inventory" options={{ href: null, title: 'Inventory' }} />
       <Tabs.Screen name="register-vehicle" options={{ href: null, title: 'Register Vehicle' }} />
       <Tabs.Screen name="rto-visits" options={{ href: null, title: 'RTO Visits' }} />
