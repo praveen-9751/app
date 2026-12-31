@@ -104,47 +104,6 @@ export default function DashboardScreen() {
           </Text>
         ))}
       </Card>
-
-      {/* Quick Actions */}
-      <Card style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>All Modules & Quick Actions</Text>
-        <View style={styles.actions}>
-          <Button
-            title="Register Vehicle (2W / Car / Commercial)"
-            onPress={() => router.push('/(tabs)/register-vehicle')}
-          />
-          <Button
-            title="Buyer & Seller Profiles"
-            variant="secondary"
-            onPress={() => router.push('/(tabs)/parties')}
-          />
-          <Button
-            title="RTO Visit Scheduling"
-            variant="secondary"
-            onPress={() => router.push('/(tabs)/rto-visits')}
-          />
-          <Button
-            title="Alerts & Notifications"
-            variant="secondary"
-            onPress={() => router.push('/(tabs)/alerts')}
-          />
-          <Button
-            title="Agent Workspace"
-            variant="secondary"
-            onPress={() => router.push('/(tabs)/agent-workspace')}
-          />
-          <Button
-            title="Admin Panel & Reports"
-            variant="secondary"
-            onPress={() => router.push('/(tabs)/admin-panel')}
-          />
-          <Button
-            title="Sign In / Switch Role"
-            variant="ghost"
-            onPress={() => router.push('/(auth)/login')}
-          />
-        </View>
-      </Card>
     </ScrollView>
   );
 }
