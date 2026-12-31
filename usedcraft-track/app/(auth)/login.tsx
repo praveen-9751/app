@@ -16,15 +16,27 @@ import { UserRole } from '@/types/auth';
 
 const ROLES: UserRole[] = ['customer', 'agent', 'admin'];
 
+const DEMO_CREDENTIALS: Record<UserRole, { email: string; password: string }> = {
+  customer: { email: 'customer@usedcraft.com', password: 'customer123' },
+  agent: { email: 'agent@usedcraft.com', password: 'agent123' },
+  admin: { email: 'admin@usedcraft.com', password: 'admin123' },
+};
+
 export default function LoginScreen() {
   const router = useRouter();
   const { loginWithEmail, setPendingPhone, isLoading } = useAuthStore();
 
   const [mode, setMode] = useState<'email' | 'phone'>('email');
   const [role, setRole] = useState<UserRole>('customer');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState(DEMO_CREDENTIALS.customer.email);
+  const [password, setPassword] = useState(DEMO_CREDENTIALS.customer.password);
+  const [phone, setPhone] = useState('+91 98765 43210');
+
+  const handleSelectRole = (nextRole: UserRole) => {
+    setRole(nextRole);
+    setEmail(DEMO_CREDENTIALS[nextRole].email);
+    setPassword(DEMO_CREDENTIALS[nextRole].password);
+  };
 
   const handleEmailLogin = async () => {
     if (!email.trim() || !password.trim()) return;
@@ -51,7 +63,7 @@ export default function LoginScreen() {
         {ROLES.map((r) => (
           <TouchableOpacity
             key={r}
-            onPress={() => setRole(r)}
+            onPress={() => handleSelectRole(r)}
             style={[styles.roleChip, role === r && styles.roleChipActive]}
           >
             <Text
