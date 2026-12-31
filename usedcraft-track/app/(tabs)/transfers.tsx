@@ -5,12 +5,18 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Modal,
 } from 'react-native';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { TransferCase, TransferType } from '@/types/transfer';
+import {
+  generateForm29,
+  generateForm30,
+  generateApplicationPacket,
+} from '@/services/formGenerator';
 
 const TRANSFER_TYPES: Array<{ key: TransferType; label: string }> = [
   { key: 'ownership_transfer', label: 'Ownership' },
@@ -33,6 +39,10 @@ export default function TransfersScreen() {
   const [transferType, setTransferType] =
     useState<TransferType>('ownership_transfer');
   const [cases, setCases] = useState<TransferCase[]>([]);
+  const [printPreview, setPrintPreview] = useState<{
+    title: string;
+    body: string;
+  } | null>(null);
 
   const handleCreate = () => {
     if (
@@ -141,8 +151,58 @@ export default function TransfersScreen() {
           <Text style={styles.caseMeta}>
             Type: {c.transferType.replace('_', ' ')}
           </Text>
+          <View style={styles.formActions}>
+            <Button
+              title="Form 29"
+              variant="secondary"
+              onPress={() =>
+                setPrintPreview({
+                  title: `Form 29 — ${c.applicationId}`,
+                  body: generateForm29(c),
+                })
+              }
+              style={styles.formBtn}
+            />
+            <Button
+              title="Form 30"
+              variant="secondary"
+              onPress={() =>
+                setPrintPreview({
+                  title: `Form 30 — ${c.applicationId}`,
+                  body: generateForm30(c),
+                })
+              }
+              style={styles.formBtn}
+            />
+            <Button
+              title="Packet"
+              onPress={() =>
+                setPrintPreview({
+                  title: `Application Packet — ${c.applicationId}`,
+                  body: generateApplicationPacket(c),
+                })
+              }
+              style={styles.formBtn}
+            />
+          </View>
         </Card>
       ))}
+
+      <Modal visible={!!printPreview} transparent animationType="fade">
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.modalCard}>
+            <Text style={styles.appId}>PRINTABLE PAPERWORK</Text>
+            <Text style={styles.caseTitle}>{printPreview?.title}</Text>
+            <ScrollView style={styles.paperScroll}>
+              <Text style={styles.paperText}>{printPreview?.body}</Text>
+            </ScrollView>
+            <Button
+              title="Close Print Preview"
+              onPress={() => setPrintPreview(null)}
+            />
+          </Card>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
@@ -229,5 +289,37 @@ const styles = StyleSheet.create({
   caseMeta: {
     color: colors.textSecondary,
     fontSize: 13,
+  },
+  formActions: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  formBtn: {
+    flex: 1,
+    height: 40,
+    paddingHorizontal: spacing.xs,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalCard: {
+    gap: spacing.md,
+    maxHeight: '80%',
+  },
+  paperScroll: {
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    maxHeight: 320,
+  },
+  paperText: {
+    color: colors.textPrimary,
+    fontFamily: 'monospace',
+    fontSize: 12,
+    lineHeight: 18,
   },
 });
