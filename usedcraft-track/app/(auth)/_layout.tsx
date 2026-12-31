@@ -12,7 +12,9 @@ export default function AuthLayout() {
         animation: 'slide_from_right',
       }}
     >
+      <Stack.Screen name="welcome" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="profile-setup" options={{ title: 'Profile Setup' }} />
       <Stack.Screen name="otp" options={{ title: 'Verify Phone OTP' }} />
       <Stack.Screen
         name="admin-recovery"
