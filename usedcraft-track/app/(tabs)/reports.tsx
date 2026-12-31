@@ -9,7 +9,7 @@ import { useAppStore } from '@/store/appStore';
 const AGENT_STATS: Array<{ name: string; completed: number; avgDays: string }> = [];
 
 export default function ReportsScreen() {
-  const { transferCases, managedUsers } = useAppStore();
+  const { transferCases, managedUsers, transactions } = useAppStore();
   const [downloadNotice, setDownloadNotice] = useState('');
 
   const totalApps = transferCases.length;
@@ -17,6 +17,9 @@ export default function ReportsScreen() {
   const completionRate = totalApps
     ? Math.round((completedApps / totalApps) * 100)
     : 0;
+  const totalRevenue = transactions
+    .filter((t) => t.status === 'paid')
+    .reduce((sum, t) => sum + t.amountInr, 0);
   const activeAgents = managedUsers.filter(
     (u) => u.role === 'AGENT' && u.active
   ).length;
@@ -49,7 +52,7 @@ export default function ReportsScreen() {
           </Card>
           <Card style={styles.statCard}>
             <Text style={[styles.statValue, { color: colors.accent }]}>
-              ₹0
+              ₹{totalRevenue.toLocaleString('en-IN')}
             </Text>
             <Text style={styles.statLabel}>Total Revenue</Text>
           </Card>

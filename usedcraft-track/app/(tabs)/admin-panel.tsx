@@ -24,6 +24,8 @@ export default function AdminPanelScreen() {
   const [section, setSection] = useState<AdminSection>('users');
   const {
     transferCases,
+    documents,
+    ocrMap,
     managedUsers,
     pricing,
     autoOcr,
@@ -122,9 +124,19 @@ export default function AdminPanelScreen() {
 
         {section === 'documents' ? (
           <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Document Audit Queue</Text>
-            <Text style={styles.meta}>• 2 Encrypted PDFs verified via OCR</Text>
-            <Text style={styles.meta}>• 0 Flagged mismatches pending</Text>
+            <Text style={styles.cardTitle}>
+              Document Audit Queue ({documents.length})
+            </Text>
+            {documents.length === 0 ? (
+              <Text style={styles.meta}>No documents uploaded yet.</Text>
+            ) : (
+              documents.map((d) => (
+                <Text key={d.id} style={styles.meta}>
+                  • {d.title} ({d.category.replace('_', ' ').toUpperCase()}) —{' '}
+                  {(ocrMap[d.id]?.status || 'pending').toUpperCase()}
+                </Text>
+              ))
+            )}
           </Card>
         ) : null}
 

@@ -1,7 +1,10 @@
 import { create } from 'zustand';
 import { TransferCase, TransferCaseStatus } from '@/types/transfer';
+import { VaultDocument } from '@/types/document';
+import { PaymentTransaction } from '@/services/razorpayService';
 import { AlertRecord } from '@/services/notificationService';
 import { recordAuditEvent } from '@/security/auditLogger';
+import { OcrResult } from '@/services/ocrService';
 
 const STAGE_ORDER: TransferCaseStatus[] = [
   'created',
@@ -27,6 +30,9 @@ export interface ServicePricing {
 
 interface AppStoreState {
   transferCases: TransferCase[];
+  documents: VaultDocument[];
+  ocrMap: Record<string, OcrResult>;
+  transactions: PaymentTransaction[];
   alerts: AlertRecord[];
   managedUsers: ManagedUser[];
   pricing: ServicePricing;
@@ -36,19 +42,17 @@ interface AppStoreState {
   advanceTransferCase: (id: string) => void;
   verifyCaseDocs: (id: string) => void;
   requestCaseUpdate: (id: string, note: string) => void;
+  addDocument: (doc: VaultDocument) => void;
+  setOcrResult: (docId: string, result: OcrResult) => void;
+  addTransaction: (txn: PaymentTransaction) => void;
+  markTransactionRefunded: (id: string, refundId: string) => void;
   toggleManagedUser: (id: string) => void;
   updatePricing: (pricing: ServicePricing) => void;
   toggleAutoOcr: () => void;
   toggleMaintenanceMode: () => void;
 }
 
-const STORAGE_KEY = 'usedcraft_app_store_v2';
-
-const DEFAULT_CASES: TransferCase[] = [];
-
-const DEFAULT_ALERTS: AlertRecord[] = [];
-
-const DEFAULT_USERS: ManagedUser[] = [];
+const STORAGE_KEY = 'usedcraft_app_store_v3';
 
 function loadPersisted() {
   try {
@@ -60,20 +64,16 @@ function loadPersisted() {
   }
 }
 
-function persist(state: {
-  transferCases: TransferCase[];
-  alerts: AlertRecord[];
-  managedUsers: ManagedUser[];
-  pricing: ServicePricing;
-  autoOcr: boolean;
-  maintenanceMode: boolean;
-}) {
+function persist(state: AppStoreState) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         transferCases: state.transferCases,
+        documents: state.documents,
+        ocrMap: state.ocrMap,
+        transactions: state.transactions,
         alerts: state.alerts,
         managedUsers: state.managedUsers,
         pricing: state.pricing,
@@ -89,9 +89,12 @@ function persist(state: {
 const persisted = loadPersisted();
 
 export const useAppStore = create<AppStoreState>((set, get) => ({
-  transferCases: persisted?.transferCases || DEFAULT_CASES,
-  alerts: persisted?.alerts || DEFAULT_ALERTS,
-  managedUsers: persisted?.managedUsers || DEFAULT_USERS,
+  transferCases: persisted?.transferCases || [],
+  documents: persisted?.documents || [],
+  ocrMap: persisted?.ocrMap || {},
+  transactions: persisted?.transactions || [],
+  alerts: persisted?.alerts || [],
+  managedUsers: persisted?.managedUsers || [],
   pricing: persisted?.pricing || {
     ownershipFee: '1499',
     nocFee: '2499',
@@ -103,7 +106,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   addTransferCase: (tc) => {
     recordAuditEvent({
       actorId: 'operator',
-      actorRole: 'agent',
+      actorRole: 'customer',
       action: 'CREATE_TRANSFER_CASE',
       target: tc.applicationId,
     });
@@ -207,6 +210,58 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         ],
       };
     });
+    persist(get());
+  },
+
+  addDocument: (doc) => {
+    set((state) => ({
+      documents: [doc, ...state.documents],
+      alerts: [
+        {
+          id: `alt-${Date.now()}`,
+          category: 'documents',
+          title: 'Document Uploaded',
+          message: `${doc.title} (${doc.category.replace('_', ' ').toUpperCase()}) uploaded to vault.`,
+          channels: ['in_app', 'push'],
+          sentAt: new Date().toLocaleTimeString(),
+        },
+        ...state.alerts,
+      ],
+    }));
+    persist(get());
+  },
+
+  setOcrResult: (docId, result) => {
+    set((state) => ({
+      ocrMap: { ...state.ocrMap, [docId]: result },
+    }));
+    persist(get());
+  },
+
+  addTransaction: (txn) => {
+    set((state) => ({
+      transactions: [txn, ...state.transactions],
+      alerts: [
+        {
+          id: `alt-${Date.now()}`,
+          category: 'payments',
+          title: 'Payment Received',
+          message: `₹${txn.amountInr} paid for ${txn.serviceName} (${txn.applicationId}).`,
+          channels: ['in_app', 'email'],
+          sentAt: new Date().toLocaleTimeString(),
+        },
+        ...state.alerts,
+      ],
+    }));
+    persist(get());
+  },
+
+  markTransactionRefunded: (id, refundId) => {
+    set((state) => ({
+      transactions: state.transactions.map((t) =>
+        t.id === id ? { ...t, status: 'refunded', refundId } : t
+      ),
+    }));
     persist(get());
   },
 

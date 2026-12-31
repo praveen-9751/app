@@ -17,6 +17,7 @@ import {
   requestRazorpayRefund,
   PaymentTransaction,
 } from '@/services/razorpayService';
+import { useAppStore } from '@/store/appStore';
 
 const SERVICES = [
   { name: 'Ownership Transfer', amountInr: 1499 },
@@ -25,10 +26,21 @@ const SERVICES = [
 ];
 
 export default function PaymentsScreen() {
+  const {
+    pricing,
+    transactions,
+    addTransaction,
+    markTransactionRefunded,
+  } = useAppStore();
+  const services = [
+    { name: 'Ownership Transfer', amountInr: Number(pricing.ownershipFee) || 1499 },
+    { name: 'Interstate NOC', amountInr: Number(pricing.nocFee) || 2499 },
+    { name: 'RTO Concierge', amountInr: Number(pricing.conciergeFee) || 999 },
+  ];
   const [applicationId, setApplicationId] = useState('');
-  const [selectedService, setSelectedService] = useState(SERVICES[0]);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const selectedService = services[selectedIdx] || services[0];
   const [loading, setLoading] = useState(false);
-  const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [receiptTxn, setReceiptTxn] = useState<PaymentTransaction | null>(null);
 
   const handlePay = async () => {
@@ -40,7 +52,7 @@ export default function PaymentsScreen() {
         serviceName: selectedService.name,
         amountInr: selectedService.amountInr,
       });
-      setTransactions((prev) => [txn, ...prev]);
+      addTransaction(txn);
       setApplicationId('');
     } finally {
       setLoading(false);
@@ -50,11 +62,7 @@ export default function PaymentsScreen() {
   const handleRefund = async (txn: PaymentTransaction) => {
     if (txn.status !== 'paid') return;
     const { refundId } = await requestRazorpayRefund(txn.razorpayPaymentId);
-    setTransactions((prev) =>
-      prev.map((t) =>
-        t.id === txn.id ? { ...t, status: 'refunded', refundId } : t
-      )
-    );
+    markTransactionRefunded(txn.id, refundId);
   };
 
   return (
@@ -79,19 +87,19 @@ export default function PaymentsScreen() {
 
         <Text style={styles.label}>SELECT SERVICE</Text>
         <View style={styles.serviceList}>
-          {SERVICES.map((s) => (
+          {services.map((s, idx) => (
             <TouchableOpacity
               key={s.name}
-              onPress={() => setSelectedService(s)}
+              onPress={() => setSelectedIdx(idx)}
               style={[
                 styles.serviceChip,
-                selectedService.name === s.name && styles.serviceChipActive,
+                selectedIdx === idx && styles.serviceChipActive,
               ]}
             >
               <Text
                 style={[
                   styles.serviceText,
-                  selectedService.name === s.name && styles.serviceTextActive,
+                  selectedIdx === idx && styles.serviceTextActive,
                 ]}
               >
                 {s.name} — ₹{s.amountInr}

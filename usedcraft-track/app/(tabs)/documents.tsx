@@ -13,7 +13,8 @@ import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { DocumentCategory, VaultDocument } from '@/types/document';
-import { extractDocumentWithOcr, OcrResult } from '@/services/ocrService';
+import { extractDocumentWithOcr } from '@/services/ocrService';
+import { useAppStore } from '@/store/appStore';
 
 const CATEGORIES: Array<{ key: DocumentCategory; label: string }> = [
   { key: 'rc', label: 'RC' },
@@ -33,10 +34,14 @@ export default function DocumentsScreen() {
     name: string;
     sizeLabel: string;
   } | null>(null);
-  const [docs, setDocs] = useState<VaultDocument[]>(INITIAL_DOCS);
+  const {
+    documents: docs,
+    ocrMap,
+    addDocument,
+    setOcrResult,
+  } = useAppStore();
   const [previewDoc, setPreviewDoc] = useState<VaultDocument | null>(null);
   const [downloadNotice, setDownloadNotice] = useState('');
-  const [ocrMap, setOcrMap] = useState<Record<string, OcrResult>>({});
 
   const visibleDocs =
     filter === 'all' ? docs : docs.filter((d) => d.category === filter);
@@ -77,16 +82,16 @@ export default function DocumentsScreen() {
       encrypted: true,
       uploadedAt: 'Just now',
     };
-    setDocs((prev) => [next, ...prev]);
+    addDocument(next);
     setDocTitle('');
     setSelectedFile(null);
     const result = await extractDocumentWithOcr(next.title, next.fileName);
-    setOcrMap((prev) => ({ ...prev, [next.id]: result }));
+    setOcrResult(next.id, result);
   };
 
   const handleRunOcr = async (doc: VaultDocument) => {
     const result = await extractDocumentWithOcr(doc.title, doc.fileName);
-    setOcrMap((prev) => ({ ...prev, [doc.id]: result }));
+    setOcrResult(doc.id, result);
   };
 
   const handleDownload = (doc: VaultDocument) => {
