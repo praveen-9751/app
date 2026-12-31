@@ -4,9 +4,14 @@ import { colors, spacing } from '@/theme/tokens';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { StatusBadge } from '@/components/StatusBadge';
+import { useAppStore } from '@/store/appStore';
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const { transferCases, alerts } = useAppStore();
+  const activeCount = transferCases.filter((c) => c.status !== 'completed').length;
+  const completedCount = transferCases.filter((c) => c.status === 'completed').length;
+  const latestCase = transferCases[0];
 
   return (
     <ScrollView
@@ -20,7 +25,9 @@ export default function DashboardScreen() {
       {/* Summary Metrics */}
       <View style={styles.metricsRow}>
         <Card style={styles.metricCard}>
-          <Text style={[styles.metricValue, { color: colors.info }]}>03</Text>
+          <Text style={[styles.metricValue, { color: colors.info }]}>
+            {String(activeCount).padStart(2, '0')}
+          </Text>
           <Text style={styles.metricLabel}>Active Transfers</Text>
         </Card>
         <Card style={styles.metricCard}>
@@ -28,25 +35,31 @@ export default function DashboardScreen() {
           <Text style={styles.metricLabel}>Pending Docs</Text>
         </Card>
         <Card style={styles.metricCard}>
-          <Text style={[styles.metricValue, { color: colors.success }]}>42</Text>
+          <Text style={[styles.metricValue, { color: colors.success }]}>
+            {String(completedCount).padStart(2, '0')}
+          </Text>
           <Text style={styles.metricLabel}>Completed</Text>
         </Card>
       </View>
 
       {/* Active Transfer */}
-      <Card
-        style={styles.sectionCard}
-        onPress={() => router.push('/crafts/103')}
-      >
-        <View style={styles.row}>
-          <Text style={styles.sectionTitle}>Active Transfer</Text>
-          <StatusBadge status="in_transit" />
-        </View>
-        <Text style={styles.itemTitle}>Carrier #TR-409 • Austin → Dallas</Text>
-        <Text style={styles.mutedText}>
-          ETA: Today, 4:30 PM • Checkpoint: Waco Hub
-        </Text>
-      </Card>
+      {latestCase ? (
+        <Card
+          style={styles.sectionCard}
+          onPress={() => router.push('/(tabs)/transfers')}
+        >
+          <View style={styles.row}>
+            <Text style={styles.sectionTitle}>Latest Transfer</Text>
+            <StatusBadge status="in_transit" />
+          </View>
+          <Text style={styles.itemTitle}>
+            {latestCase.applicationId} • {latestCase.vehicleRc}
+          </Text>
+          <Text style={styles.mutedText}>
+            {latestCase.rtoOffice} • Stage: {latestCase.status.replace('_', ' ').toUpperCase()}
+          </Text>
+        </Card>
+      ) : null}
 
       {/* Pending Documents */}
       <Card style={styles.sectionCard}>
@@ -58,13 +71,12 @@ export default function DashboardScreen() {
 
       {/* Alerts */}
       <Card style={[styles.sectionCard, styles.alertCard]}>
-        <Text style={styles.alertTitle}>Alerts (2)</Text>
-        <Text style={styles.listItem}>
-          • Craft #103 awaiting recipient OTP sign-off at Dallas Hub
-        </Text>
-        <Text style={styles.listItem}>
-          • 1 craft listing expires in 24 hours
-        </Text>
+        <Text style={styles.alertTitle}>Alerts ({alerts.length})</Text>
+        {alerts.slice(0, 2).map((a) => (
+          <Text key={a.id} style={styles.listItem}>
+            • {a.title}: {a.message}
+          </Text>
+        ))}
       </Card>
 
       {/* Quick Actions */}

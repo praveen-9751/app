@@ -26,6 +26,7 @@ import {
   DocCompletionStatus,
 } from '@/services/checklistService';
 import { VehicleCategory } from '@/types/vehicle';
+import { useAppStore } from '@/store/appStore';
 
 const TRANSFER_TYPES: Array<{ key: TransferType; label: string }> = [
   { key: 'ownership_transfer', label: 'Ownership' },
@@ -61,30 +62,11 @@ export default function TransfersScreen() {
   const [docStatuses, setDocStatuses] = useState<
     Record<string, DocCompletionStatus>
   >({});
-  const [cases, setCases] = useState<TransferCase[]>([
-    {
-      id: 'tc-1',
-      applicationId: 'UC-2026-849201',
-      vehicleRc: 'KA-01-AB-1234',
-      buyerName: 'Jordan Vance',
-      sellerName: 'Alex Mercer',
-      rtoOffice: 'KA-01 Koramangala RTO',
-      transferType: 'ownership_transfer',
-      status: 'rto_processing',
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: 'tc-2',
-      applicationId: 'UC-2026-773190',
-      vehicleRc: 'MH-12-CD-9087',
-      buyerName: 'Priya Nair',
-      sellerName: 'Ravi Kumar',
-      rtoOffice: 'MH-12 Pune RTO',
-      transferType: 'interstate_noc',
-      status: 'verified',
-      createdAt: new Date().toISOString(),
-    },
-  ]);
+  const {
+    transferCases: cases,
+    addTransferCase,
+    advanceTransferCase: advanceCaseStage,
+  } = useAppStore();
   const [printPreview, setPrintPreview] = useState<{
     title: string;
     body: string;
@@ -112,22 +94,11 @@ export default function TransfersScreen() {
       createdAt: new Date().toISOString(),
     };
 
-    setCases((prev) => [newCase, ...prev]);
+    addTransferCase(newCase);
     setVehicleRc('');
     setBuyerName('');
     setSellerName('');
     setRtoOffice('');
-  };
-
-  const advanceCaseStage = (id: string) => {
-    setCases((prev) =>
-      prev.map((c) => {
-        if (c.id !== id) return c;
-        const idx = CASE_STAGES.findIndex((s) => s.key === c.status);
-        if (idx < 0 || idx >= CASE_STAGES.length - 1) return c;
-        return { ...c, status: CASE_STAGES[idx + 1].key };
-      })
-    );
   };
 
   const requiredDocs = getRequiredDocuments(
